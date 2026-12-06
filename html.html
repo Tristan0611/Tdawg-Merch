@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tdawg Merch</title>
+  <link rel="icon" type="image/png" href="C:\Users\trist\OneDrive\Pictures\Screenshots\Screenshot 2026-12-06 112922.png">
+  <style>
+    body {
+      background-color: #330201;
+      font-family: Arial, sans-serif;
+      color: white;
+      padding: 20px;
+    }
+    img {
+      border-radius: 12px;
+      border: 3px solid #888888;
+    }
+    button {
+      background-color: #04AA6D; /* Green */
+      border: none;
+      color: white;
+      padding: 15px 20px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 16px;
+      margin: 4px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #038c5a;
+    }
+    .remove-btn {
+      background-color: #d9534f;
+      padding: 5px 10px;
+      font-size: 12px;
+      margin-left: 10px;
+    }
+    .remove-btn:hover {
+      background-color: #c9302c;
+    }
+    #cart li {
+      color: #ffffff;
+      font-size: 18px;
+      margin-bottom: 8px;
+    }
+    .box-container {
+      background-color: #4a0504;
+      border: 1px solid #7a1c1a;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 400px;
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
+    .box-container input[type="text"],
+    .box-container input[type="email"],
+    .box-container input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0 16px 0;
+      box-sizing: border-box;
+      border-radius: 4px;
+      border: none;
+      font-size: 16px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+    #card-type-badge {
+      font-weight: bold;
+      color: #04AA6D;
+      float: right;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login Section -->
+  <div class="box-container">
+    <form action="/login" method="POST">
+      <h2>Login</h2>
+
+      <div>
+        <label for="username">Username or Email</label>
+        <input type="text" id="username" name="username" required>
+      </div>
+
+      <div>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label>
+          <input type="checkbox" name="remember"> Remember me
+        </label>
+      </div>
+
+      <button type="submit">Log In</button>
+    </form>
+  </div>
+
+  <h1>TDAWG MERCH</h1>
+
+  <img src="C:\Users\trist\OneDrive\Pictures\Screenshots\Screenshot 2026-12-05 122637.png" width="500" height="300" alt="Tdawg signature football shirt">
+  <div>
+    <p>Product: Tdawg signature football shirt — $30.75</p>
+    <button onclick="addToCart('TSFS', 30.75)">Add to Cart</button>
+  </div>
+
+  <br>
+
+  <img src="C:\Users\trist\OneDrive\Pictures\Screenshots\Screenshot 2026-12-06 111743.png" width="500" height="300" alt="Tdawg WORK IT gym shirt">
+  <div>
+    <p>Product: Tdawg WORK IT gym shirt — $27.75</p>
+    <button onclick="addToCart('T WI GS', 27.75)">Add To Cart</button>
+  </div>
+
+  <hr>
+
+  <h2>Your Cart</h2>
+  <ul id="cart"></ul>
+  <h3>Total: $<span id="cart-total">0.00</span></h3>
+
+  <!-- Checkout Section -->
+  <div class="box-container" id="checkout-section" style="display: none;">
+    <h3>Checkout</h3>
+    <form onsubmit="processPayment(event)">
+      <label for="customer-email">Your Email (for receipt)</label>
+      <input type="email" id="customer-email" placeholder="fan@example.com" required>
+
+      <label for="card-name">Name on Card</label>
+      <input type="text" id="card-name" placeholder="Tdawg Fan" required>
+
+      <label for="card-number">
+        Card Number 
+        <span id="card-type-badge"></span>
+      </label>
+      <input type="text" id="card-number" placeholder="0000 0000 0000 0000" maxlength="19" oninput="detectCardType(this)" required>
+
+      <div class="row">
+        <div>
+          <label for="card-exp">Expiration (MM/YY)</label>
+          <input type="text" id="card-exp" placeholder="12/28" maxlength="5" oninput="formatExpiry(this)" required>
+        </div>
+        <div>
+          <label for="card-cvc">CVC</label>
+          <input type="text" id="card-cvc" placeholder="123" maxlength="4" required>
+        </div>
+      </div>
+
+      <button type="submit" id="pay-submit-btn" style="width: 100%; font-weight: bold;">Pay Now ($<span id="pay-btn-total">0.00</span>)</button>
+    </form>
+  </div>
+
+  <script>
+    let cartItems = [];
+
+    function addToCart(name, price) {
+      cartItems.push({ name, price });
+      updateCart();
+    }
+
+    function removeFromCart(index) {
+      cartItems.splice(index, 1);
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartList = document.getElementById("cart");
+      const checkoutSection = document.getElementById("checkout-section");
+      cartList.innerHTML = "";
+
+      let total = 0;
+
+      cartItems.forEach((item, index) => {
+        total += item.price;
+        const li = document.createElement("li");
+        li.innerHTML = `${item.name} - $${item.price.toFixed(2)} <button class="remove-btn" onclick="removeFromCart(${index})">Remove</button>`;
+        cartList.appendChild(li);
+      });
+
+      document.getElementById("cart-total").textContent = total.toFixed(2);
+      document.getElementById("pay-btn-total").textContent = total.toFixed(2);
+
+      // Show checkout box only if there are items in the cart
+      checkoutSection.style.display = cartItems.length > 0 ? "block" : "none";
+    }
+
+    // Detects card brand based on starting digits and formats with spaces
+    function detectCardType(input) {
+      let rawValue = input.value.replace(/\D/g, '');
+      let badge = document.getElementById("card-type-badge");
+
+      if (/^4/.test(rawValue)) {
+        badge.textContent = "💳 Visa";
+      } else if (/^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/.test(rawValue)) {
+        badge.textContent = "💳 Mastercard";
+      } else if (/^3[47]/.test(rawValue)) {
+        badge.textContent = "💳 American Express";
+      } else if (/^(6011|65|64[4-9])/.test(rawValue)) {
+        badge.textContent = "💳 Discover";
+      } else if (rawValue.length > 0) {
+        badge.textContent = "💳 Unknown Card";
+      } else {
+        badge.textContent = "";
+      }
+
+      input.value = rawValue.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    // Automatically adds a slash to expiration date (MM/YY)
+    function formatExpiry(input) {
+      let val = input.value.replace(/\D/g, '');
+      if (val.length >= 2) {
+        input.value = val.substring(0, 2) + '/' + val.substring(2, 4);
+      } else {
+        input.value = val;
+      }
+    }
+
+    // Sends buyer email and amount paid to tristan.the.rizkid@gmail.com (no card info sent)
+    async function processPayment(event) {
+      event.preventDefault();
+
+      const submitBtn = document.getElementById("pay-submit-btn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Processing...";
+
+      const total = document.getElementById("cart-total").textContent;
+      const customerEmail = document.getElementById("customer-email").value;
+      const customerName = document.getElementById("card-name").value;
+      const itemsSummary = cartItems.map(item => `${item.name} ($${item.price.toFixed(2)})`).join(", ");
+
+      try {
+        const response = await fetch("https://formsubmit.co/ajax/tristan.the.rizkid@gmail.com", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: `New Tdawg Merch Order - $${total}`,
+            Customer_Name: customerName,
+            Customer_Email: customerEmail,
+            Items_Purchased: itemsSummary,
+            Total_Paid: `$${total}`
+          })
+        });
+
+        if (response.ok) {
+          alert(`Thank you, ${customerName}! Your payment of $${total} has been approved and sent.`);
+          cartItems = [];
+          updateCart();
+          event.target.reset();
+          document.getElementById("card-type-badge").textContent = "";
+        } else {
+          alert("Order submitted, check your email to activate FormSubmit if this is your first test!");
+        }
+      } catch (error) {
+        alert("Could not connect to email service. Make sure you are viewing this page over HTTP/HTTPS (e.g. VS Code Live Server) rather than a raw file:// path.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `Pay Now ($<span id="pay-btn-total">${document.getElementById("cart-total").textContent}</span>)`;
+      }
+    }
+  </script>
+
+</body>
+</html>
